@@ -98,8 +98,15 @@ func (s ParcelService) Delete(number int) error {
 
 func main() {
 	// настройте подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer db.Close()
 
-	store := // создайте объект ParcelStore функцией NewParcelStore
+	// создайте объект ParcelStore
+	store := NewParcelStore(db)
 	service := NewParcelService(store)
 
 	// регистрация посылки
@@ -133,15 +140,14 @@ func main() {
 		return
 	}
 
-	// попытка удаления отправленной посылки
+	// попытка удаления отправленной посылки (не должна удалиться, ошибки нет)
 	err = service.Delete(p.Number)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	// вывод посылок клиента
-	// предыдущая посылка не должна удалиться, т.к. её статус НЕ «зарегистрирована»
+	// проверим, что не удалилась
 	err = service.PrintClientParcels(client)
 	if err != nil {
 		fmt.Println(err)
@@ -155,15 +161,14 @@ func main() {
 		return
 	}
 
-	// удаление новой посылки
+	// удаление новой посылки (статус registered — удалится)
 	err = service.Delete(p.Number)
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	// вывод посылок клиента
-	// здесь не должно быть последней посылки, т.к. она должна была успешно удалиться
+	// вывод посылок клиента — последней посылки быть не должно
 	err = service.PrintClientParcels(client)
 	if err != nil {
 		fmt.Println(err)
