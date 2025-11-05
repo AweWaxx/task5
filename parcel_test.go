@@ -41,11 +41,11 @@ func TestAddGetDelete(t *testing.T) {
 	// get
 	got, err := store.Get(id)
 	require.NoError(t, err)
-	require.Equal(t, id, got.Number)
-	require.Equal(t, parcel.Client, got.Client)
-	require.Equal(t, parcel.Status, got.Status)
-	require.Equal(t, parcel.Address, got.Address)
-	require.Equal(t, parcel.CreatedAt, got.CreatedAt)
+
+	// подставляем реальный number, который сгенерировался при вставке
+	parcel.Number = id
+
+	require.Equal(t, parcel, got)
 
 	// delete (registered → удалится)
 	err = store.Delete(id)
@@ -123,9 +123,9 @@ func TestGetByClient(t *testing.T) {
 	parcelMap := map[int]Parcel{}
 
 	client := randRange.Intn(10_000_000)
-	parcels[0].Client = client
-	parcels[1].Client = client
-	parcels[2].Client = client
+	for i := range parcels {
+		parcels[i].Client = client
+	}
 
 	// add
 	for i := 0; i < len(parcels); i++ {
@@ -135,7 +135,6 @@ func TestGetByClient(t *testing.T) {
 
 		parcels[i].Number = id
 		parcelMap[id] = parcels[i]
-		// подчистим после теста
 		defer store.Delete(id)
 	}
 
@@ -149,10 +148,6 @@ func TestGetByClient(t *testing.T) {
 		want, ok := parcelMap[got.Number]
 		require.True(t, ok, "unexpected parcel id %d", got.Number)
 
-		require.Equal(t, want.Number, got.Number)
-		require.Equal(t, want.Client, got.Client)
-		require.Equal(t, want.Status, got.Status)
-		require.Equal(t, want.Address, got.Address)
-		require.Equal(t, want.CreatedAt, got.CreatedAt)
+		require.Equal(t, want, got)
 	}
 }
